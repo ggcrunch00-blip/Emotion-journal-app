@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>말랑말랑 끝말잇기 대왕 👑</title>
+    <style>
+        /* 초등학생 눈높이에 맞춘 귀엽고 깔끔한 디자인 */
+        body {
+            font-family: 'Nanum Gothic', sans-serif;
+            background-color: #eef2f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .game-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 380px;
+            border: 4px solid #ffcb05;
+        }
+
+        h1 {
+            color: #ff6f61;
+            font-size: 28px;
+            margin-top: 0;
+        }
+
+        .score-board {
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #4a4a4a;
+        }
+
+        .word-display {
+            background-color: #f0f8ff;
+            border: 2px dashed #1e90ff;
+            padding: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .highlight {
+            color: #ff4500;
+            font-size: 28px;
+        }
+
+        input[type="text"] {
+            width: 70%;
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            outline: none;
+            text-align: center;
+        }
+
+        input[type="text"]:focus {
+            border-color: #ff6f61;
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 18px;
+            background-color: #ff6f61;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        button:hover {
+            background-color: #ff5242;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-size: 16px;
+            height: 24px;
+            font-weight: bold;
+        }
+
+        .success { color: #2ecc71; }
+        .error { color: #e74c3c; }
+
+        .history {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #777;
+            text-align: left;
+            max-height: 80px;
+            overflow-y: auto;
+            background: #fafafa;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>🎈 끝말잇기 대왕 🎈</h1>
+    <div class="score-board">내 점수: <span id="score" style="color: #ffcb05;">0</span>점 🌟</div>
+    
+    <div class="word-display">
+        제시어: <span id="current-word">기차</span>
+    </div>
+
+    <div style="display: flex; justify-content: center; align-items: center;">
+        <input type="text" id="user-input" placeholder="단어를 입력하세요!" maxlength="10" autofocus>
+        <button onclick="checkWord()">입력</button>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <div class="history">
+        <strong>단어 기차:</strong> <span id="word-history">기차</span>
+    </div>
+</div>
+
+<script>
+    // 게임 데이터 설정
+    let currentWord = "기차";
+    let score = 0;
+    let usedWords = ["기차"]; // 중복 단어 방지용 배열
+
+    const currentWordEl = document.getElementById("current-word");
+    const userInputEl = document.getElementById("user-input");
+    const messageEl = document.getElementById("message");
+    const scoreEl = document.getElementById("score");
+    const historyEl = document.getElementById("word-history");
+
+    // 엔터키를 눌러도 입력되도록 설정
+    userInputEl.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            checkWord();
+        }
+    });
+
+    function checkWord() {
+        const userInput = userInputEl.value.trim(); // 공백 제거
+        
+        // 1. 빈칸 검사
+        if (userInput === "") {
+            showMessage("단어를 입력해 주세요! 🤔", "error");
+            return;
+        }
+
+        // 2. 글자 수 검사 (초등학생용이므로 2글자 이상만 가능하도록 설정)
+        if (userInput.length < 2) {
+            showMessage("두 글자 이상의 단어만 가능해요! 💡", "error");
+            return;
+        }
+
+        // 3. 중복 단어 검사
+        if (usedWords.includes(userInput)) {
+            showMessage("이미 사용한 단어예요! 다른 단어를 생각해보세요 🙅", "error");
+            return;
+        }
+
+        // 4. 끝말이 이어지는지 검사
+        const lastChar = currentWord.charAt(currentWord.length - 1); // 제시어의 마지막 글자
+        const firstChar = userInput.charAt(0); // 입력한 단어의 첫 글자
+
+        if (lastChar === firstChar) {
+            // 정답일 때!
+            currentWord = userInput; // 제시어 변경
+            usedWords.push(userInput); // 사용한 단어 목록에 추가
+            score += 10; // 10점 획득
+            
+            // 화면 업데이트
+            currentWordEl.textContent = currentWord;
+            scoreEl.textContent = score;
+            historyEl.textContent += " ➡️ " + userInput;
+            
+            showMessage("딩동댕! 참 잘했어요! 🎉", "success");
+        } else {
+            // 틀렸을 때!
+            showMessage(`틀렸어요! '${lastChar}'(으)로 시작해야 해요! 😢`, "error");
+        }
+
+        // 입력창 청소 및 포커스 유지
+        userInputEl.value = "";
+        userInputEl.focus();
+    }
+
+    // 알림 메시지 보여주는 함수
+    function showMessage(text, type) {
+        messageEl.textContent = text;
+        messageEl.className = "message " + type;
+    }
+</script>
+
+</body>
+</html>
